@@ -1,0 +1,237 @@
+{
+  "versione": "2026-11-v3",
+  "passi": [
+    {
+      "chiave": "dove_gareggi",
+      "tipo": "singola",
+      "titolo": "Dove gareggi, o dove ti alleni, oggi?",
+      "opzioni": [
+        {
+          "valore": "sport_fisico",
+          "etichetta": "In uno sport fisico"
+        },
+        {
+          "valore": "competizione_online",
+          "etichetta": "In un e-⁠sport o in una competizione online"
+        },
+        {
+          "valore": "ex_atleta",
+          "etichetta": "Ho gareggiato per anni. Oggi la mia gara è un’altra"
+        },
+        {
+          "valore": "lavoro",
+          "etichetta": "Nel mio lavoro: è lì che competo"
+        },
+        {
+          "valore": "mi_alleno_senza_gare",
+          "etichetta": "Non ho mai fatto gare, ma mi alleno come se le facessi"
+        },
+        {
+          "valore": "piu_di_uno",
+          "etichetta": "In più di uno di questi posti"
+        }
+      ]
+    },
+    {
+      "chiave": "livello_sport",
+      "tipo": "singola",
+      "titolo": "Se fai o hai fatto uno sport fisico, a che livello?",
+      "opzioni": [
+        {
+          "valore": "ricreativo",
+          "etichetta": "Ricreativo"
+        },
+        {
+          "valore": "dilettantistico",
+          "etichetta": "Dilettantistico"
+        },
+        {
+          "valore": "agonistico",
+          "etichetta": "Agonistico"
+        },
+        {
+          "valore": "professionistico",
+          "etichetta": "Professionistico"
+        },
+        {
+          "valore": "fermo",
+          "etichetta": "Sono fermo per un periodo"
+        },
+        {
+          "valore": "ho_smesso",
+          "etichetta": "Ho smesso"
+        },
+        {
+          "valore": "nessuno_sport",
+          "etichetta": "Non faccio sport fisici"
+        }
+      ]
+    },
+    {
+      "chiave": "sport_categoria",
+      "tipo": "testo",
+      "titolo": "Che sport, in che categoria o campionato, e con chi?",
+      "max": 200,
+      "obbligatorio": false,
+      "extra": {
+        "chiave": "obiettivo_sport",
+        "etichetta": "Il tuo obiettivo nello sport",
+        "max": 200
+      }
+    },
+    {
+      "chiave": "cosa_fai_per_vivere",
+      "tipo": "testo",
+      "titolo": "Che cosa fai oggi per vivere?",
+      "max": 240,
+      "extra": {
+        "chiave": "link_facoltativo",
+        "etichetta": "Un link dove si vede quello che fai",
+        "max": 200
+      }
+    },
+    {
+      "chiave": "rapporto_it_ai",
+      "tipo": "singola",
+      "titolo": "Che rapporto hai oggi con IT e AI?",
+      "opzioni": [
+        {
+          "valore": "da_zero",
+          "etichetta": "Parto da zero, o quasi"
+        },
+        {
+          "valore": "uso_personale",
+          "etichetta": "Li uso tutti i giorni, per me"
+        },
+        {
+          "valore": "ho_costruito",
+          "etichetta": "Ci ho già costruito qualcosa, per me o per chi conosco"
+        },
+        {
+          "valore": "e_il_mio_lavoro",
+          "etichetta": "È già il mio lavoro: mi pagano per questo"
+        }
+      ]
+    },
+    {
+      "chiave": "tempo_settimanale",
+      "tipo": "singola",
+      "titolo": "Quanto tempo puoi dedicare ad Alpha Athlete in una settimana normale?",
+      "opzioni": [
+        {
+          "valore": "meno_di_2",
+          "etichetta": "Meno di 2 ore"
+        },
+        {
+          "valore": "da_2_a_4",
+          "etichetta": "Da 2 a 4 ore"
+        },
+        {
+          "valore": "da_4_a_6",
+          "etichetta": "Da 4 a 6 ore"
+        },
+        {
+          "valore": "piu_di_6",
+          "etichetta": "Più di 6 ore"
+        }
+      ]
+    },
+    {
+      "chiave": "fasce_call",
+      "tipo": "multipla",
+      "titolo": "Quali di queste fasce hai libere per una call di gruppo di 60 minuti? Ora italiana.",
+      "opzioni": [
+        {
+          "valore": "feriali_6_7",
+          "etichetta": "Dal lunedì al venerdì, dalle 6 alle 7"
+        },
+        {
+          "valore": "feriali_pranzo",
+          "etichetta": "Dal lunedì al venerdì, in pausa pranzo"
+        },
+        {
+          "valore": "sabato_mattina",
+          "etichetta": "Sabato mattina"
+        },
+        {
+          "valore": "domenica_mattina",
+          "etichetta": "Domenica mattina"
+        },
+        {
+          "valore": "nessuna",
+          "etichetta": "Nessuna di queste (lascia vuote le altre): te lo dico al colloquio"
+        }
+      ]
+    },
+    {
+      "chiave": "letture_mente",
+      "tipo": "testo",
+      "titolo": "Che cosa hai già letto, visto o seguito su mente, prestazione e crescita personale?",
+      "max": 300,
+      "extra": {
+        "chiave": "professionista_mente",
+        "etichetta": "Hai mai lavorato con un mental coach o un preparatore mentale? Scrivi «no», oppure con chi. (Percorsi di salute: non scriverli qui.)",
+        "max": 200
+      }
+    },
+    {
+      "chiave": "gesto_da_solo",
+      "tipo": "testo_lungo",
+      "titolo": "Raccontami una volta in cui il gesto ti è venuto da solo, senza doverci pensare. In una gara, in una disciplina, in un gioco, in un lavoro. Dov’eri, e cosa c’era attorno?",
+      "min": 60,
+      "max": 1500
+    },
+    {
+      "chiave": "sconfitta_e_giorno_dopo",
+      "tipo": "testo_lungo",
+      "titolo": "Pensa a una volta in cui hai dato tutto e hai perso: una gara, una sfida, un progetto. Che cosa hai fatto il giorno dopo?",
+      "min": 60,
+      "max": 1500
+    },
+    {
+      "chiave": "scusa_alla_porta",
+      "tipo": "testo",
+      "titolo": "Qual è la scusa che ti racconti più spesso? Scrivila come la diresti.",
+      "max": 240
+    },
+    {
+      "chiave": "impegno_tre_mesi",
+      "tipo": "testo",
+      "titolo": "Fra tre mesi, che cosa vuoi aver fatto che oggi non hai fatto? Una cosa sola, che si possa vedere.",
+      "max": 240
+    },
+    {
+      "chiave": "non_sacrifico",
+      "tipo": "testo",
+      "titolo": "Che cosa non vuoi sacrificare per il lavoro?",
+      "max": 240
+    },
+    {
+      "chiave": "cosa_porti",
+      "tipo": "testo_lungo",
+      "titolo": "Che cosa porti agli altri? Una competenza, un’esperienza, un modo di stare in un gruppo.",
+      "min": 60,
+      "max": 1500
+    },
+    {
+      "chiave": "patto_accettato",
+      "tipo": "spunta",
+      "titolo": "Le regole della casa.",
+      "extra": {
+        "chiave": "patto_note",
+        "etichetta": "C’è una regola che ti pesa? Dimmi quale.",
+        "max": 300
+      }
+    },
+    {
+      "chiave": "contatti",
+      "tipo": "contatti",
+      "titolo": "Ultima schermata: come ti chiami e dove ti scrivo.",
+      "extra": {
+        "chiave": "domanda_per_george",
+        "etichetta": "C’è una cosa che vuoi chiedermi prima?",
+        "max": 300
+      }
+    }
+  ]
+}

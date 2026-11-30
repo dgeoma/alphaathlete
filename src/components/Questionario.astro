@@ -1,8 +1,7 @@
 ---
 // Questionario di candidatura a passi, dentro un riquadro. I passi non sono nel codice: si passano in `dati`
 // (schema in testa a public/candidatura.js) e finiscono in pagina come JSON, da dove li legge il motore.
-// Serve css={['candidatura']} e js={['candidatura']} nel layout. Il webhook si mette in src/config.ts
-// (WEBHOOK_CANDIDATURA): il componente lo passa nel JSON («hook»). Se il sito è pubblico e il webhook è vuoto,
+// Il sito invia solo all’API del modulo, mai direttamente al CRM.
 // il build si ferma.
 // L'ancora è sempre #candidatura: ci puntano il bottone del menu e main.js.
 //
@@ -12,7 +11,7 @@
 // Slot: etichetta (riga piccola sopra il titolo) · titolo (dentro <h2>) · nota (riga piccola sotto il modulo)
 //       · senza-js (cosa leggere se JavaScript è spento o il modulo non parte: di solito un recapito)
 import Riquadro from './Riquadro.astro';
-import { LETTERE_ATTIVE, SITO_NON_PUBBLICO, WEBHOOK_CANDIDATURA } from '../config';
+import { LETTERE_ATTIVE, SITO_NON_PUBBLICO, API_CANDIDATURA, TURNSTILE_SITE_KEY } from '../config';
 interface Extra {
   chiave: string;
   etichetta: string;
@@ -68,11 +67,15 @@ interface Props {
 }
 const { dati, sale = false, robot = true, prova = false } = Astro.props;
 const passi = dati.passi.map((p) => (p.tipo === 'contatti' && !LETTERE_ATTIVE ? { ...p, lettere: false as const } : p));
-const hook = prova ? '' : WEBHOOK_CANDIDATURA.trim();
-if (!prova && !SITO_NON_PUBBLICO && !hook) {
-  throw new Error('Il sito è pubblico (SITO_NON_PUBBLICO = false) ma WEBHOOK_CANDIDATURA in src/config.ts è vuoto: le candidature non arriverebbero a nessuno.');
+const endpoint = prova ? '' : API_CANDIDATURA;
+const siteKey = prova ? '' : TURNSTILE_SITE_KEY;
+if (!!endpoint !== !!siteKey || (!prova && !SITO_NON_PUBBLICO && !endpoint)) {
+  throw new Error('Configurare insieme API candidatura e chiave pubblica Turnstile prima di pubblicare.');
 }
-const json = JSON.stringify({ ...dati, passi, hook }).replace(/</g, '\\u003c');
+if (endpoint && (!/^https:\/\/[^/?#@]+\/api\/candidatura$/.test(endpoint) || /leadconnectorhq|gohighlevel/i.test(endpoint))) {
+  throw new Error('Serve l’URL HTTPS dell’API candidatura, non il webhook del CRM.');
+}
+const json = JSON.stringify({ ...dati, passi, endpoint, siteKey }).replace(/</g, '\\u003c');
 ---
 <Riquadro id="candidatura" sale={sale} robot={robot} titoloId="candidatura-t">
   <div class="riquadro__head">

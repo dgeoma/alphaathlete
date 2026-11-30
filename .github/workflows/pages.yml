@@ -29,7 +29,15 @@ jobs:
       # base_path è «/alphaathlete» finché il sito sta su utente.github.io/alphaathlete, vuoto col dominio collegato
       - id: pages
         uses: actions/configure-pages@v5
-      - run: npm run build
+      - name: Build del sito e controllo del questionario
+        env:
+          PUBLIC_CANDIDATURA_API: ${{ vars.PUBLIC_CANDIDATURA_API }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+        run: |
+          test -n "$PUBLIC_CANDIDATURA_API" && test -n "$PUBLIC_TURNSTILE_SITE_KEY" || { echo "API candidatura e Turnstile sono obbligatori"; exit 1; }
+          npm run build
+          node scripts/schema-candidatura.mjs --check
+          node --test tests/candidatura.test.mjs
       # Solo senza dominio: antepone la sottocartella agli indirizzi interni, altrimenti stili e immagini non si trovano.
       - run: node scripts/prefisso-anteprima.mjs "${{ steps.pages.outputs.base_path }}"
       - uses: actions/upload-pages-artifact@v3

@@ -8,7 +8,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import FooterSito from '../components/FooterSito.astro';
-import { META } from '../config';
+import { META, TURNSTILE_SITE_KEY } from '../config';
 
 const sezioni = [
   { id: 'chi', titolo: 'Chi tratta i dati',
@@ -18,7 +18,9 @@ const sezioni = [
   { id: 'cosa-no', titolo: 'Cosa non si chiede',
     testo: 'Nessuna domanda su salute, diagnosi, terapie, orientamento, religione, politica. Nel campo dove è più facile che succeda (nella domanda sulla sconfitta) il modulo dice che di infortuni e di salute non serve scrivere. Se una persona ne scrive lo stesso, di sua iniziativa, va detto come viene trattato quel testo.' },
   { id: 'dispositivo', titolo: 'Cosa resta sul dispositivo',
-    testo: 'Una bozza delle risposte nella memoria della scheda del browser, cancellata quando la scheda si chiude e all’invio. Dopo l’invio resta solo il nome, per il titolo della pagina di conferma, che lo cancella appena lo ha mostrato. Niente raggiunge un server finché non si preme «Invia la candidatura». Il sito non usa strumenti di tracciamento né script di terzi: da riconfermare il giorno della pubblicazione.' },
+    testo: 'Una bozza delle risposte nella memoria della scheda del browser, cancellata quando la scheda si chiude e all’invio. Dopo l’invio resta solo il nome, per il titolo della pagina di conferma, che lo cancella appena lo ha mostrato. Niente raggiunge un server finché non si preme «Invia la candidatura». ' },
+  ...(TURNSTILE_SITE_KEY ? [{ id: 'antispam', titolo: 'Verifica antispam',
+    testo: 'Quando premi Invia, il sito carica Cloudflare Turnstile per verificare che la richiesta non sia automatica. Le risposte non sono inviate a Turnstile: dopo la verifica, il servizio di invio inoltra il modulo all’account HighLevel del titolare.' }] : []),
   { id: 'perche', titolo: 'Perché si raccolgono',
     testo: 'Per valutare la candidatura e rispondere.' },
   { id: 'dove', titolo: 'Dove vanno',

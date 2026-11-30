@@ -19,12 +19,9 @@ export const LETTERE_ATTIVE = false;
  *  conferma: oggi non esistono né il mittente né la casella che George legge. Si accende quando l'email parte davvero. */
 export const CONFERMA_EMAIL = false;
 
-/** Il webhook a cui il questionario manda le candidature (POST JSON). <Questionario> lo scrive nel JSON in pagina
- *  («hook») e public/candidatura.js lo legge da lì. VUOTO = modalità prova: niente parte in rete, e il modulo lo
- *  dice con un avviso su qualunque indirizzo. Il build si ferma se il sito è pubblico (`SITO_NON_PUBBLICO = false`)
- *  e questo è ancora vuoto: una candidatura non deve poter sparire nel nulla. */
-export const WEBHOOK_CANDIDATURA =
-  'https://services.leadconnectorhq.com/hooks/qU2bNH64LmanhTwuSwhA/webhook-trigger/2fad1965-3eab-42ed-b60c-9e9c5a29f2fe';
+/** Configurazione pubblica del modulo. Il webhook HighLevel è un segreto del server. */
+export const API_CANDIDATURA = import.meta.env.PUBLIC_CANDIDATURA_API?.trim() || '';
+export const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() || '';
 
 /** Coda aggiunta agli indirizzi di CSS e JS in public/ per svuotare la cache: cambia da sola a ogni build. */
 export const VERSIONE = new Date().toISOString().slice(0, 16).replace(/\D/g, '');

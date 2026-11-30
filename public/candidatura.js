@@ -4,7 +4,7 @@
 
    Schema del JSON:
    {
-     "hook": "",                        // il webhook: lo mette <Questionario> da src/config.ts (WEBHOOK_CANDIDATURA). Vuoto = modalità prova
+     "endpoint": "",                    // API moduli; il webhook CRM non raggiunge il browser
      "versione": "2026-11-v1",          // parte nel payload come «versione_questionario»; se cambia, le bozze vecchie non si riprendono
      "intro": "testo sopra il questionario (lo mostra già la pagina; qui serve solo come ripiego)",
      "passi": [
@@ -102,17 +102,44 @@
     nome: 'il nome', cognome: 'il cognome', email: 'un\'email valida',
     telefono: 'un telefono valido, con prefisso (es. +39 333 1234567)', maggiorenne: 'la spunta sui 18 anni', privacy: 'la spunta sulla privacy'
   }, D.errori);
-  /* IL WEBHOOK NON SI SCRIVE QUI: sta in src/config.ts (WEBHOOK_CANDIDATURA) e arriva nel JSON in pagina («hook»).
-     Finché è vuoto il modulo NON manda niente in rete (modalità prova) e lo dice con un avviso sotto il modulo,
-     su qualunque indirizzo.
-       · sul computer di chi sviluppa o nella rete di casa (localhost, 127.0.0.1, [::1], *.local, 10.x, 192.168.x,
-         172.16-31.x): salva il payload in sessionStorage («candidatura.prova»), lo stampa in console e va alla
-         pagina di grazie, che dichiara in chiaro che è una prova;
-       · su qualunque altro indirizzo: NON finge l'invio. Niente viene salvato né stampato, non si va a /grazie/:
-         esce il messaggio «errori.invio».
-     Solo in locale, con ?prova=errore nell'indirizzo, il primo invio finge di fallire (senza rete): serve a
-     vedere il messaggio d'errore e il bottone «Riprova». */
-  var HOOK = typeof D.hook === 'string' ? D.hook.trim() : '';
+  /* Senza API, nessun invio; solo in locale è disponibile la simulazione. */
+  var ENDPOINT = typeof D.endpoint === 'string' ? D.endpoint.trim() : '';
+  var SITE_KEY = typeof D.siteKey === 'string' ? D.siteKey : '';
+  var turnstileScript;
+  function verificaUtente() {
+    if (!turnstileScript) turnstileScript = new Promise(function (resolve, reject) {
+      if (window.turnstile) { resolve(window.turnstile); return; }
+      var tag = document.createElement('script');
+      tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      tag.async = true;
+      var timer = setTimeout(fail, 7000);
+      function fail() { clearTimeout(timer); tag.remove(); reject(new Error('Verifica non caricata')); }
+      tag.onload = function () { clearTimeout(timer); if (window.turnstile) resolve(window.turnstile); else fail(); };
+      tag.onerror = fail;
+      document.head.appendChild(tag);
+    }).catch(function (e) { turnstileScript = null; throw e; });
+    return turnstileScript.then(function (widget) {
+      return new Promise(function (resolve, reject) {
+        var target = root.querySelector('.cand__verifica'), widgetId, finished = false;
+        if (!target || !SITE_KEY) { reject(new Error('Verifica non disponibile')); return; }
+        var stop = setTimeout(function () { complete(false); }, 90000);
+        function complete(token) {
+          if (finished) return;
+          finished = true; clearTimeout(stop);
+          if (widgetId != null) widget.remove(widgetId);
+          if (token) resolve(token); else reject(new Error('Verifica non riuscita'));
+        }
+        try {
+          widgetId = widget.render(target, {
+            sitekey: SITE_KEY, action: 'candidatura', appearance: 'interaction-only', language: 'it',
+            callback: complete, 'error-callback': function () { complete(false); return true; },
+            'expired-callback': function () { complete(false); },
+            'timeout-callback': function () { complete(false); }
+          });
+        } catch (e) { complete(false); }
+      });
+    });
+  }
   var VERSIONE = D.versione != null ? String(D.versione) : '';
   if (!VERSIONE) console.warn('[candidatura] manca «versione» nel JSON: versione_questionario parte vuota');
 
@@ -256,7 +283,7 @@
 
     /* la scelta singola avanza da sola: «Avanti» serve negli altri casi, se la domanda è facoltativa
        o se la risposta c'è già (chi è tornato indietro non deve ricliccarla) */
-    if (ultimo) h += '<button type="button" class="btn cand__send">' + esc(T.etichetta) + '</button>';
+    if (ultimo) h += (ENDPOINT ? '<div class="cand__verifica"></div>' : '') + '<button type="button" class="btn cand__send">' + esc(T.etichetta) + '</button>';
     else if (p.tipo !== 'singola' || !obbl(p) || (a != null && a !== '')) h += '<button type="button" class="btn cand__next">' + esc(T.avanti) + '</button>';
     h += '<div class="cand__foot">' + (i > 0 ? '<button type="button" class="cand__back">← ' + esc(T.indietro) + '</button>' : '') + '</div>';
 
@@ -472,7 +499,7 @@
     inviando = true;
     if (btn) { btn.disabled = true; btn.textContent = T.in_corso; }
 
-    if (!HOOK) {   /* modalità prova: niente rete */
+    if (!ENDPOINT) {   /* modalità prova: niente rete */
       if (LOCALE && !fintoErrore && /[?&]prova=errore(&|$)/.test(location.search)) {
         fintoErrore = true;
         console.info('[candidatura] modalità prova: invio finto NON riuscito (?prova=errore). Al secondo tentativo va.');
@@ -480,21 +507,26 @@
         return;
       }
       /* fuori dal locale, senza webhook, NON si finge l'invio: niente salvato, niente stampato, niente /grazie/ */
-      if (!LOCALE) { console.error('[candidatura] manca il webhook (WEBHOOK_CANDIDATURA in src/config.ts): la candidatura NON è partita.'); setTimeout(nonRiuscito, 300); return; }
+      if (!LOCALE) { console.error('[candidatura] manca l’API: la candidatura NON è partita.'); setTimeout(nonRiuscito, 300); return; }
       try { sessionStorage.setItem('candidatura.prova', JSON.stringify(d)); } catch (e2) {}
-      console.info('[candidatura] modalità prova (webhook vuoto): nessun invio in rete. Payload:', d);
+      console.info('[candidatura] modalità prova (API assente): nessun invio in rete. Payload:', d);
       fine(d);
       return;
     }
-    var ctl = 'AbortController' in window ? new AbortController() : null;
-    var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
-    fetch(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(stop); if (!r.ok) throw new Error(r.status); return r.text(); })
-      /* HighLevel risponde 200 anche quando il workflow è in bozza («test request received»): in quel caso la
-         candidatura NON è entrata, quindi non si va a /grazie/. Se un giorno il workflow viene spento, chi si
-         candida vede «non riuscito» invece di un grazie falso. */
-      .then(function (t) { if (/test request/i.test(t || '')) throw new Error('workflow in bozza'); try { sessionStorage.removeItem('candidatura.prova'); } catch (e3) {} fine(d); })
-      .catch(function () { clearTimeout(stop); nonRiuscito(); });
+    verificaUtente().then(function (token) {
+      d.turnstile_token = token;
+      var ctl = 'AbortController' in window ? new AbortController() : null;
+      var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 18000);
+      return fetch(ENDPOINT, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: ctl ? ctl.signal : undefined })
+        .finally(function () { clearTimeout(stop); });
+    })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (reply) {
+        if (reply.ok !== true) throw new Error('Consegna non confermata');
+        try { sessionStorage.removeItem('candidatura.prova'); } catch (e3) {}
+        fine(d);
+      })
+      .catch(nonRiuscito);
   }
 
   /* ---------- eventi ---------- */
@@ -569,12 +601,12 @@
   riprendi();
   disegna(false);
   disegnatoA = -1e9;   /* il blocco anti doppio click vale solo dopo un cambio di passo, non al primo disegno */
-  if (!HOOK) {   /* su OGNI indirizzo: finché manca il webhook nessuno deve credere di aver inviato */
+  if (!ENDPOINT) {   /* su OGNI indirizzo: finché manca il webhook nessuno deve credere di aver inviato */
     var avviso = document.createElement('p');
     avviso.className = 'cand__prova';
     avviso.textContent = LOCALE
-      ? 'Modalità prova: il webhook è vuoto, la candidatura non parte. Il payload finisce in console e in sessionStorage, e la pagina di grazie dice che è una prova.'
-      : 'Modalità prova: il webhook è vuoto. Da qui la candidatura non può partire: premendo «Invia» esce un messaggio d’errore.';
+      ? 'Modalità prova: l’API non è configurata, la candidatura non parte. Il payload finisce in console e in sessionStorage, e la pagina di grazie dice che è una prova.'
+      : 'Modalità prova: l’API non è configurata. Da qui la candidatura non può partire: premendo «Invia» esce un messaggio d’errore.';
     root.parentNode.insertBefore(avviso, root.nextSibling);
   }
 })();
